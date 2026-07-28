@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Intelligence Inbox case study — evolving a dense AI insight dashboard into a focused conversational operations assistant.">
+<title>Intelligence Inbox — AI Product Design Case Study</title>
+<style>
+:root{
+  --bg:#f4f2ec;--paper:#fff;--ink:#111;--muted:#66645f;--line:#dedbd2;
+  --violet:#5d43ee;--violet2:#8c78ff;--lime:#dffc65;--dark:#141414;
+  --max:1240px;--r:28px;--shadow:0 30px 80px rgba(15,15,15,.12)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5}
+a{color:inherit}
+img{max-width:100%}
+.container{width:min(calc(100% - 40px),var(--max));margin:auto}
+.nav{position:sticky;top:0;z-index:30;background:rgba(244,242,236,.82);backdrop-filter:blur(18px);border-bottom:1px solid rgba(0,0,0,.08)}
+.nav-inner{height:72px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:850;letter-spacing:-.04em;text-decoration:none}
+.nav-links{display:flex;gap:22px;color:var(--muted);font-size:14px}
+.nav-links a{text-decoration:none}
+.hero{padding:92px 0 72px}
+.kicker{display:flex;align-items:center;gap:10px;margin-bottom:24px;color:var(--violet);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.12em}
+.kicker:before{content:"";width:30px;height:2px;background:currentColor}
+h1{max-width:1080px;margin:0;font-size:clamp(56px,9vw,118px);line-height:.9;letter-spacing:-.08em}
+.hero-lede{max-width:800px;margin:32px 0 0;color:var(--muted);font-size:clamp(21px,2.3vw,30px);line-height:1.35;letter-spacing:-.025em}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);margin-top:58px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--line);gap:1px}
+.meta div{padding:23px;background:var(--paper)}
+.meta small{display:block;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+.meta b{font-size:17px;letter-spacing:-.025em}
+.hero-card{margin-top:34px;padding:20px;border-radius:34px;background:var(--dark);box-shadow:var(--shadow)}
+.hero-card-inner{min-height:570px;padding:48px;border-radius:22px;background:
+radial-gradient(circle at 80% 20%,rgba(140,120,255,.4),transparent 30%),
+linear-gradient(135deg,#2b234c,#171717 55%)}
+.hero-card-copy{max-width:750px;color:white}
+.hero-card .label{display:inline-flex;padding:8px 12px;border:1px solid rgba(255,255,255,.22);border-radius:99px;font-size:12px}
+.hero-card h2{margin:150px 0 18px;font-size:clamp(42px,6vw,78px);line-height:1;letter-spacing:-.065em}
+.hero-card p{max-width:670px;color:rgba(255,255,255,.68);font-size:19px}
+.section{padding:110px 0;border-top:1px solid var(--line)}
+.section-head{display:grid;grid-template-columns:180px 1fr;gap:32px;margin-bottom:52px}
+.num{color:var(--muted);font-size:13px;font-weight:700}
+.section h2{max-width:900px;margin:0 0 22px;font-size:clamp(40px,5.7vw,76px);line-height:.98;letter-spacing:-.07em}
+.section-intro{max-width:800px;margin:0;color:var(--muted);font-size:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{padding:32px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.card h3{margin:0 0 12px;font-size:26px;line-height:1.1;letter-spacing:-.045em}
+.card p,.card li{color:var(--muted)}
+.card ul{padding-left:20px;margin-bottom:0}
+.quote{padding:clamp(40px,7vw,86px);border-radius:34px;background:var(--dark);color:white;font-size:clamp(38px,5.5vw,72px);line-height:1.02;letter-spacing:-.065em}
+.quote span{color:var(--lime)}
+.prototype-switcher{border:1px solid var(--line);border-radius:32px;background:var(--paper);overflow:hidden}
+.prototype-tabs{display:flex;gap:10px;padding:18px;border-bottom:1px solid var(--line);background:#f0eee8}
+.prototype-tab{flex:1;padding:15px 18px;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--muted);font-weight:850;cursor:pointer;transition:.2s ease}
+.prototype-tab.active{background:var(--paper);color:var(--ink);border-color:var(--line);box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.prototype-panel{display:none}
+.prototype-panel.active{display:block}
+.prototype-head{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;padding:30px}
+.prototype-tag{display:inline-flex;padding:7px 10px;border-radius:99px;background:#eeeafc;color:var(--violet);font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.08em}
+.prototype-head h3{margin:16px 0 8px;font-size:34px;letter-spacing:-.05em}
+.prototype-head p{max-width:760px;margin:0;color:var(--muted)}
+.prototype-head a{white-space:nowrap;color:var(--violet);font-weight:850;text-decoration:none}
+.frame-shell{position:relative;height:min(78vh,900px);min-height:680px;border-top:1px solid var(--line);background:#ecebe7}
+.frame-shell iframe{width:100%;height:100%;border:0;background:white}
+.prototype-tip{padding:14px 20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.compare-table{overflow:hidden;border:1px solid var(--line);border-radius:26px;background:var(--paper)}
+.compare-row{display:grid;grid-template-columns:.8fr 1fr 1fr 1.25fr}
+.compare-row>div{padding:22px;border-right:1px solid var(--line);border-top:1px solid var(--line)}
+.compare-row>div:last-child{border-right:0}
+.compare-row:first-child>div{border-top:0;background:#ece9e2;color:var(--muted);font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:.08em}
+.compare-row b{font-size:15px}
+.compare-row p{margin:0;color:var(--muted);font-size:14px}
+.decision{min-height:280px;display:flex;flex-direction:column}
+.decision .index{margin-bottom:auto;color:var(--violet);font-weight:850}
+.decision h3{margin-top:60px}
+.outcome{padding:clamp(44px,8vw,96px);border-radius:36px;color:white;background:linear-gradient(135deg,#6145f0,#291f73)}
+.outcome h2{max-width:900px;margin:0 0 22px}
+.outcome p{max-width:770px;margin:0;color:rgba(255,255,255,.72);font-size:20px}
+.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 18px;border-radius:12px;text-decoration:none;font-weight:800}
+.btn-light{background:white;color:#2c225e}.btn-ghost{border:1px solid rgba(255,255,255,.3);color:white}
+footer{padding:36px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.footer{display:flex;justify-content:space-between;gap:20px}
+.reveal{opacity:0;transform:translateY(20px);transition:.7s ease}
+.reveal.visible{opacity:1;transform:none}
+@media(max-width:960px){
+ .meta{grid-template-columns:repeat(2,1fr)}
+ .section-head{grid-template-columns:1fr}
+ .grid3{grid-template-columns:1fr}
+ .prototype-head{grid-template-columns:1fr}
+ .frame-shell{height:720px;min-height:620px}
+ .compare-row{grid-template-columns:1fr}
+ .compare-row:first-child{display:none}
+ .compare-row>div{border-right:0}
+ .compare-row>div:first-child{background:#ece9e2;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+}
+@media(max-width:660px){
+ .container{width:min(calc(100% - 24px),var(--max))}
+ .nav-links{gap:12px}.hero{padding-top:60px}
+ .meta,.grid2{grid-template-columns:1fr}
+ .hero-card-inner{padding:26px;min-height:500px}
+ .hero-card h2{margin-top:120px}
+ .section{padding:78px 0}
+ .prototype-tabs{flex-direction:column}
+ .prototype-head{padding:24px}
+ .frame-shell{height:640px;min-height:560px}
+ .footer{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<nav class="nav">
+ <div class="container nav-inner">
+  <a class="brand" href="index.html">Ricky Liu</a>
+  <div class="nav-links"><a href="index.html#work">Work</a><a href="resume.pdf">Résumé</a><a href="contact/contact.html">Contact</a></div>
+ </div>
+</nav>
+
+<header class="hero">
+ <div class="container">
+  <div class="kicker">AI Product Design · Restaurant Operations</div>
+  <h1>From an AI inbox to an operational copilot.</h1>
+  <p class="hero-lede">I evolved a dense recommendation dashboard into a focused conversational experience that tells restaurant operators what needs attention—and helps them act immediately.</p>
+  <div class="meta">
+   <div><small>Role</small><b>Lead Product Designer</b></div>
+   <div><small>Focus</small><b>AI UX, strategy, prototyping</b></div>
+   <div><small>Deliverables</small><b>Draft + final interactive prototypes</b></div>
+   <div><small>Platform</small><b>Shift4 restaurant ecosystem</b></div>
+  </div>
+  <div class="hero-card reveal">
+   <div class="hero-card-inner">
+    <div class="hero-card-copy">
+     <span class="label">Design evolution</span>
+     <h2>Less interface. More direction.</h2>
+     <p>The final concept moved away from asking operators to manage AI insights and toward letting the AI prioritize the day, explain the issue, and lead into the next action.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="section">
+ <div class="container">
+  <div class="section-head">
+   <div class="num">01 / The challenge</div>
+   <div>
+    <h2>Useful insights were still creating work.</h2>
+    <p class="section-intro">The first prototype surfaced rich operational analysis, confidence scores, filters, status tabs, recommended actions, and ROI estimates. It was powerful—but the operator still had to scan, interpret, prioritize, and manage the system.</p>
+   </div>
+  </div>
+  <div class="grid2">
+   <article class="card reveal"><h3>Information overload</h3><p>Search, filters, five lifecycle tabs, impact labels, confidence percentages, data evidence, multiple actions, and dismiss controls all competed for attention.</p></article>
+   <article class="card reveal"><h3>AI behaving like software</h3><p>The draft made the user operate an AI insight-management tool instead of allowing the AI to behave like a proactive operational partner.</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="container">
+  <div class="quote reveal">The key question changed from “How should operators manage AI insights?” to <span>“What should the AI help them do next?”</span></div>
+ </div>
+</section>
+
+<section class="section" id="prototypes">
+ <div class="container">
+  <div class="section-head">
+   <div class="num">02 / Interactive prototypes</div>
+   <div>
+    <h2>Explore each version at full width.</h2>
+    <p class="section-intro">Instead of squeezing both products into narrow columns, the switcher below gives each prototype the full content width. Toggle between Draft and Final, then use the open link for a completely unrestricted view.</p>
+   </div>
+  </div>
+
+  <div class="prototype-switcher reveal">
+   <div class="prototype-tabs" role="tablist" aria-label="Prototype versions">
+    <button class="prototype-tab active" type="button" role="tab" aria-selected="true" data-target="draft-panel">Draft — AI Insight Inbox</button>
+    <button class="prototype-tab" type="button" role="tab" aria-selected="false" data-target="final-panel">Final — AI Operations Assistant</button>
+   </div>
+
+   <article class="prototype-panel active" id="draft-panel" role="tabpanel">
+    <div class="prototype-head">
+     <div>
+      <span class="prototype-tag">Draft</span>
+      <h3>AI insight inbox</h3>
+      <p>A data-rich command center organized around insights, filters, status, evidence, and recommended actions.</p>
+     </div>
+     <a href="https://rickyliudesign.com/Intelligence-Inbox-Draft/" target="_blank" rel="noopener">Open full prototype ↗</a>
+    </div>
+    <div class="frame-shell">
+     <iframe src="https://rickyliudesign.com/Intelligence-Inbox-Draft/" title="Draft Intelligence Inbox prototype" loading="lazy" allowfullscreen></iframe>
+    </div>
+    <div class="prototype-tip">Tip: scroll inside the prototype. Open it in a new tab for the native browser width.</div>
+   </article>
+
+   <article class="prototype-panel" id="final-panel" role="tabpanel">
+    <div class="prototype-head">
+     <div>
+      <span class="prototype-tag">Final</span>
+      <h3>AI operations assistant</h3>
+      <p>A calm home experience that prioritizes four issues and uses direct actions to move naturally into resolution.</p>
+     </div>
+     <a href="https://rickyliudesign.com/Intelligence-Inbox-Final/" target="_blank" rel="noopener">Open full prototype ↗</a>
+    </div>
+    <div class="frame-shell">
+     <iframe src="https://rickyliudesign.com/Intelligence-Inbox-Final/" title="Final Intelligence Inbox prototype" loading="lazy" allowfullscreen></iframe>
+    </div>
+    <div class="prototype-tip">Tip: scroll inside the prototype. Open it in a new tab for the native browser width.</div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="container">
+  <div class="section-head">
+   <div class="num">03 / What improved</div>
+   <div>
+    <h2>The final design changes the user’s job.</h2>
+    <p class="section-intro">Instead of managing a system of AI recommendations, the operator arrives to a short, personalized briefing and acts through focused, contextual entry points.</p>
+   </div>
+  </div>
+  <div class="compare-table reveal">
+   <div class="compare-row"><div>Dimension</div><div>Draft</div><div>Final</div><div>Why it is better</div></div>
+   <div class="compare-row"><div><b>Entry point</b></div><div><p>Inbox containing three insights</p></div><div><p>Personalized daily home briefing</p></div><div><p>Creates immediate relevance and removes the feeling of another tool to maintain.</p></div></div>
+   <div class="compare-row"><div><b>Prioritization</b></div><div><p>Search, impact filters, tabs, labels</p></div><div><p>Four items that need attention today</p></div><div><p>The AI performs the prioritization instead of outsourcing it back to the operator.</p></div></div>
+   <div class="compare-row"><div><b>Information density</b></div><div><p>Metrics, confidence, evidence, actions, status</p></div><div><p>One headline, one context line, one next step</p></div><div><p>Progressive disclosure improves scanning while preserving deeper analysis when requested.</p></div></div>
+   <div class="compare-row"><div><b>Interaction model</b></div><div><p>Manage, dismiss, customize, and track insights</p></div><div><p>Ask, investigate, submit, or see how</p></div><div><p>Actions are expressed in the language of the operator’s goal rather than the system’s workflow.</p></div></div>
+   <div class="compare-row"><div><b>AI role</b></div><div><p>Insight generator inside a dashboard</p></div><div><p>Operational assistant with memory and follow-through</p></div><div><p>Chat history and proactive prompts make the experience feel continuous rather than transactional.</p></div></div>
+   <div class="compare-row"><div><b>Scope</b></div><div><p>Primarily optimization recommendations</p></div><div><p>Revenue, staffing, device issues, and growth</p></div><div><p>Expands the concept from analytics into a unified restaurant operations surface.</p></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="container">
+  <div class="section-head">
+   <div class="num">04 / Design decisions</div>
+   <div>
+    <h2>Four decisions made the AI feel more useful.</h2>
+   </div>
+  </div>
+  <div class="grid2">
+   <article class="card decision reveal"><div class="index">01</div><h3>Lead with the day, not the database</h3><p>“There are four things that need your attention today” gives the page a clear purpose and frames the AI around urgency.</p></article>
+   <article class="card decision reveal"><div class="index">02</div><h3>Replace taxonomy with intent</h3><p>Instead of asking users to navigate statuses and impact filters, the final design offers contextual actions such as Traffic, Menu mix, Submit, and See how.</p></article>
+   <article class="card decision reveal"><div class="index">03</div><h3>Use conversation as progressive disclosure</h3><p>Detailed analysis no longer occupies the starting screen. The user can enter a focused conversation only when a topic requires investigation.</p></article>
+   <article class="card decision reveal"><div class="index">04</div><h3>Unify insights and execution</h3><p>The final assistant can identify a decline, explain an opportunity, prepare a support ticket, and celebrate growth—all from one operational surface.</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="container">
+  <div class="outcome reveal">
+   <h2>The final concept is simpler because the AI does more of the organizing.</h2>
+   <p>The redesign reduces cognitive overhead, broadens the product from analytics to operations, and creates a more natural path from awareness to investigation and action.</p>
+   <div class="links">
+    <a class="btn btn-light" href="https://rickyliudesign.com/Intelligence-Inbox-Final/" target="_blank" rel="noopener">Launch final prototype</a>
+    <a class="btn btn-ghost" href="https://rickyliudesign.com/Intelligence-Inbox-Draft/" target="_blank" rel="noopener">View original draft</a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer>
+ <div class="container footer"><span>© 2026 Ricky Liu</span><span>Senior Product Designer · AI, fintech & complex workflows</span></div>
+</footer>
+
+<script>
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{if(entry.isIntersecting)entry.target.classList.add("visible")})
+},{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+
+const prototypeTabs=document.querySelectorAll(".prototype-tab");
+const prototypePanels=document.querySelectorAll(".prototype-panel");
+prototypeTabs.forEach(tab=>{
+ tab.addEventListener("click",()=>{
+  prototypeTabs.forEach(item=>{
+   item.classList.remove("active");
+   item.setAttribute("aria-selected","false");
+  });
+  prototypePanels.forEach(panel=>panel.classList.remove("active"));
+  tab.classList.add("active");
+  tab.setAttribute("aria-selected","true");
+  document.getElementById(tab.dataset.target).classList.add("active");
+ });
+});
+</script>
+</body>
+</html>
